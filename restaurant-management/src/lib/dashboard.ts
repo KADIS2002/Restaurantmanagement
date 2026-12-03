@@ -52,7 +52,34 @@ export function getDashboardStats(orders: Order[], items: Item[]): DashboardStat
 
 /** Newest first (by numeric id), capped to n rows. */
 export function getLatestOrders(orders: Order[], n = 6): Order[] {
-  return [...orders]
-    .sort((a, b) => Number(b.id) - Number(a.id))
-    .slice(0, n)
+  return sortOrdersNewestFirst(orders).slice(0, n)
+}
+
+type OrderWithMeta = Order & {
+  created?: string | number
+  createdAt?: string | number
+  timestamp?: string | number
+}
+
+function createdValue(order: Order): number | null {
+  const raw = (order as OrderWithMeta).created ??
+    (order as OrderWithMeta).createdAt ??
+    (order as OrderWithMeta).timestamp
+  if (raw == null) return null
+  const t = new Date(raw as string | number).getTime()
+  return Number.isNaN(t) ? null : t
+}
+
+/**
+ * Returns a new array sorted newest first. Uses the order's created
+ * timestamp when present, otherwise falls back to the numeric id
+ * (descending), so #10 sorts above #9. Never mutates the input.
+ */
+export function sortOrdersNewestFirst(orders: Order[]): Order[] {
+  return [...orders].sort((a, b) => {
+    const ca = createdValue(a)
+    const cb = createdValue(b)
+    if (ca != null && cb != null) return cb - ca
+    return Number(b.id) - Number(a.id)
+  })
 }

@@ -4,6 +4,8 @@ import { Order } from "@/types"
 import OrderTable from "@/components/OrderTable"
 import AdminGuard from "@/components/AdminGuard"
 import { useCachedList, CACHE_KEYS } from "@/lib/useCachedList"
+import { sortOrdersNewestFirst } from "@/lib/dashboard"
+import { useToast } from "@/components/ToastProvider"
 
 export default function AdminOrdersPage() {
   const {
@@ -12,25 +14,64 @@ export default function AdminOrdersPage() {
     error,
     refresh,
     setData: setOrders,
+    beginMutation,
+    endMutation,
+    setPending,
+    clearPending,
   } = useCachedList<Order>("/api/orders", CACHE_KEYS.orders)
+  const toast = useToast()
 
   async function updateStatus(
     orderId: number | string,
     field: "orderStatus" | "paymentStatus",
     value: boolean
   ) {
-    const res = await fetch("/api/update-order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId, [field]: value }),
-    })
-    const data = await res.json()
-    if (data.error) {
-      alert(data.error)
-    } else {
+    const id = String(orderId)
+    const current = orders.find((o) => String(o.id) === id)
+    const previous = current?.[field] ?? !value
+    // The Apps Script updateOrder writes BOTH columns, so send the full
+    // current state with only the changed field applied — otherwise the
+    // untouched field is reset to false (e.g. Mark Paid un-approving).
+    const next = {
+      orderStatus:
+        field === "orderStatus" ? value : current?.orderStatus ?? false,
+      paymentStatus:
+        field === "paymentStatus" ? value : current?.paymentStatus ?? false,
+    }
+
+    beginMutation()
+    setPending(orderId, next)
+    setOrders((prev) =>
+      prev.map((o) => (String(o.id) === id ? { ...o, ...next } : o))
+    )
+
+    try {
+      const res = await fetch("/api/update-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, ...next }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || data?.error) {
+        throw new Error(data?.error || "Update failed")
+      }
+      // Server response is the source of truth when it echoes the saved order.
+      const saved = data?.order
+      if (saved && saved.id != null) {
+        setOrders((prev) =>
+          prev.map((o) => (String(o.id) === id ? { ...o, ...saved } : o))
+        )
+        setPending(orderId, saved)
+      }
+    } catch (e) {
+      // Roll back the optimistic change and clear the pending guard.
       setOrders((prev) =>
-        prev.map((o) => (o.id === orderId ? { ...o, [field]: value } : o))
+        prev.map((o) => (String(o.id) === id ? { ...o, [field]: previous } : o))
       )
+      clearPending(orderId)
+      toast.warning(e instanceof Error ? e.message : "Update failed")
+    } finally {
+      endMutation()
     }
   }
 
@@ -67,7 +108,7 @@ export default function AdminOrdersPage() {
         ) : (
           <>
             <OrderTable
-              orders={orders}
+              orders={sortOrdersNewestFirst(orders)}
               onUpdate={updateStatus}
               canEdit
               variant="light"

@@ -19,6 +19,7 @@ import {
   OrderStatus,
 } from "@/lib/dashboard"
 import { useCachedList, CACHE_KEYS } from "@/lib/useCachedList"
+import { useToast } from "@/components/ToastProvider"
 import AdminGuard from "@/components/AdminGuard"
 
 const STATUS_STYLES: Record<
@@ -107,6 +108,7 @@ export default function AdminDashboard() {
   const loading = ordersQuery.loading || itemsQuery.loading
   const error = ordersQuery.error || itemsQuery.error
   const lastUpdated = ordersQuery.lastUpdated || itemsQuery.lastUpdated
+  const toast = useToast()
 
   const refresh = useCallback(() => {
     ordersQuery.refresh()
@@ -118,18 +120,47 @@ export default function AdminDashboard() {
     field: "orderStatus" | "paymentStatus",
     value: boolean
   ) {
-    const res = await fetch("/api/update-order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId, [field]: value }),
-    })
-    const data = await res.json()
-    if (data.error) {
-      alert(data.error)
-    } else {
+    const id = String(orderId)
+    const current = orders.find((o) => String(o.id) === id)
+    const previous = current?.[field] ?? !value
+    const next = {
+      orderStatus:
+        field === "orderStatus" ? value : current?.orderStatus ?? false,
+      paymentStatus:
+        field === "paymentStatus" ? value : current?.paymentStatus ?? false,
+    }
+
+    ordersQuery.beginMutation()
+    ordersQuery.setPending(orderId, next)
+    ordersQuery.setData((prev) =>
+      prev.map((o) => (String(o.id) === id ? { ...o, ...next } : o))
+    )
+
+    try {
+      const res = await fetch("/api/update-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, ...next }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || data?.error) {
+        throw new Error(data?.error || "Update failed")
+      }
+      const saved = data?.order
+      if (saved && saved.id != null) {
+        ordersQuery.setData((prev) =>
+          prev.map((o) => (String(o.id) === id ? { ...o, ...saved } : o))
+        )
+        ordersQuery.setPending(orderId, saved)
+      }
+    } catch (e) {
       ordersQuery.setData((prev) =>
-        prev.map((o) => (o.id === orderId ? { ...o, [field]: value } : o))
+        prev.map((o) => (String(o.id) === id ? { ...o, [field]: previous } : o))
       )
+      ordersQuery.clearPending(orderId)
+      toast.warning(e instanceof Error ? e.message : "Update failed")
+    } finally {
+      ordersQuery.endMutation()
     }
   }
 

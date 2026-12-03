@@ -17,10 +17,22 @@ export async function POST(req: Request) {
       method: "POST",
       body,
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      cache: "no-store",
     })
-    const data = await res.json()
-    return NextResponse.json(data)
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      return NextResponse.json(
+        { error: data?.error || "Failed to update order" },
+        { status: res.status || 500 }
+      )
+    }
+    return NextResponse.json(data, {
+      headers: { "Cache-Control": "no-store, max-age=0" },
+    })
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update order" },
+      { status: 500 }
+    )
   }
 }
