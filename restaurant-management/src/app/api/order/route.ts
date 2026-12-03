@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server"
+
+const APPS_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbzjq1ak1WGq9SQNpAod7tn8M4DSHTu28l7M6kghIq6RKi4oYtv-GJHQGp3qrANLeNCV/exec"
+
+export async function POST(req: Request) {
+  try {
+    const { itemId, qty } = await req.json()
+    const body = new URLSearchParams({
+      action: "order",
+      itemId: String(itemId),
+      qty: String(qty),
+    })
+
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body,
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    })
+    const data = await res.json()
+    return NextResponse.json(data)
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 })
+  }
+}

@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* Modern Dark theme — single source of truth */
+:root {
+  color-scheme: dark;
+
+  --bg: #F6F1E8;
+  --surface: #1A1A1C;
+  --surface-raised: #232326;
+  --border: #2E2E33;
+  --primary: #FF6B1A;
+  --primary-hover: #FF8540;
+  --primary-tint: rgba(255, 107, 26, 0.12);
+  --text: #FFFFFF;
+  --text-muted: #A1A1AA;
+  --success: #34D399;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --text-on-primary: #0A0A0A;
+
+  /* Colors for text/lines sitting directly on the cream page background */
+  --text-on-page: #1A1A1C;
+  --text-muted-on-page: #5C5C63;
+  --border-on-page: #DDD5C6;
+
+  /* Menu item card (cream card on the cream page) */
+  --menu-card-bg: #F6F1E8;
+  --menu-card-border: #DDD5C6;
+  --menu-card-text: #1A1A1C;
+  --menu-card-price: #C2410C;
+  --menu-card-text-muted: #5C5C63;
+  --menu-card-hover-border: rgba(255, 107, 26, 0.5);
+  --menu-card-disabled-bg: #E6DFD3;
+  --menu-card-disabled-text: #8A817A;
+
+  /* Admin area (white sidebar/cards on the cream page) */
+  --admin-card-bg: #FFFFFF;
+  --admin-placeholder: #8A817A;
+  --admin-active-bg: rgba(255, 107, 26, 0.14);
+  --admin-active-text: #C2410C;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-tint: var(--primary-tint);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-text-on-primary: var(--text-on-primary);
+  --color-text-on-page: var(--text-on-page);
+  --color-text-muted-on-page: var(--text-muted-on-page);
+  --color-border-on-page: var(--border-on-page);
+  --color-menu-card-bg: var(--menu-card-bg);
+  --color-menu-card-border: var(--menu-card-border);
+  --color-menu-card-text: var(--menu-card-text);
+  --color-menu-card-price: var(--menu-card-price);
+  --color-menu-card-text-muted: var(--menu-card-text-muted);
+  --color-menu-card-hover-border: var(--menu-card-hover-border);
+  --color-menu-card-disabled-bg: var(--menu-card-disabled-bg);
+  --color-menu-card-disabled-text: var(--menu-card-disabled-text);
+  --color-admin-card-bg: var(--admin-card-bg);
+  --color-admin-placeholder: var(--admin-placeholder);
+  --color-admin-active-bg: var(--admin-active-bg);
+  --color-admin-active-text: var(--admin-active-text);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-on-page);
+  font-family: var(--font-sans);
+}
