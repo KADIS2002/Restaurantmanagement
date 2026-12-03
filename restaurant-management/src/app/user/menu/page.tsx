@@ -1,30 +1,15 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
 import ItemCard from "@/components/ItemCard"
 import { Item } from "@/types"
 import SearchFilterToolbar from "@/components/SearchFilterToolbar"
+import { useCachedList, CACHE_KEYS } from "@/lib/useCachedList"
 
 export default function MenuPage() {
-  const [items, setItems] = useState<Item[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-
-  const fetchMenu = useCallback(() => {
-    setLoading(true)
-    fetch("/api/items")
-      .then((r) => r.json())
-      .then((data: any) => {
-        if (data.error) setError(data.error)
-        else setItems(Array.isArray(data) ? data : [])
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
-  }, [])
-
-  useEffect(() => {
-    fetchMenu()
-  }, [fetchMenu])
+  const { data: items, loading, error, refresh: fetchMenu } = useCachedList<Item>(
+    "/api/items",
+    CACHE_KEYS.items
+  )
 
   if (loading) return <p className="text-text-muted-on-page py-20 text-center">Loading menu…</p>
   if (error) return <p className="text-danger py-20 text-center">{error}</p>
@@ -42,7 +27,7 @@ export default function MenuPage() {
             Hot coffee, cold evenings.
           </h1>
           <p className="text-text-muted-on-page text-lg max-w-2xl leading-relaxed mb-10">
-            Tap what you want, add it to your cart, and place your order. We'll
+            Tap what you want, add it to your cart, and place your order. We&apos;ll
             have it ready for you.
           </p>
           <div className="h-px w-full bg-border-on-page" />

@@ -1,25 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { Order } from "@/types"
 import OrderTable from "@/components/OrderTable"
-import { formatINR } from "@/lib/currency"
+import { useCachedList, CACHE_KEYS } from "@/lib/useCachedList"
 
 export default function UserOrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-
-  useEffect(() => {
-    fetch("/api/orders")
-      .then((r) => r.json())
-      .then((data: any) => {
-        if (data.error) setError(data.error)
-        else setOrders(Array.isArray(data) ? data : [])
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
-  }, [])
+  const { data: orders, loading, error } = useCachedList<Order>(
+    "/api/orders",
+    CACHE_KEYS.orders
+  )
 
   if (loading) return <p className="text-text-muted-on-page py-20 text-center">Loading orders…</p>
   if (error) return <p className="text-danger py-20 text-center">{error}</p>
