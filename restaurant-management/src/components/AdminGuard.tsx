@@ -8,11 +8,23 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
   const router = useRouter()
 
   useEffect(() => {
-    const authed = localStorage.getItem("admin_auth") === "true"
-    setReady(true)
-    if (!authed) router.replace("/admin/login")
+    let active = true
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((response) => {
+        if (response.ok) {
+          if (active) setReady(true)
+        } else {
+          router.replace("/admin/login")
+        }
+      })
+      .catch(() => router.replace("/admin/login"))
+
+    return () => {
+      active = false
+    }
   }, [router])
 
   if (!ready) return null
   return <>{children}</>
 }
+

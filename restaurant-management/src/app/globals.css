@@ -1,43 +1,59 @@
 @import "tailwindcss";
 
-/* Modern Dark theme — single source of truth */
+/* Sage & Latte — premium coffee SaaS theme (single source of truth) */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #F6F1E8;
-  --surface: #1A1A1C;
-  --surface-raised: #232326;
-  --border: #2E2E33;
-  --primary: #FF6B1A;
-  --primary-hover: #FF8540;
-  --primary-tint: rgba(255, 107, 26, 0.12);
-  --text: #FFFFFF;
-  --text-muted: #A1A1AA;
-  --success: #34D399;
-  --warning: #FBBF24;
-  --danger: #F87171;
-  --text-on-primary: #0A0A0A;
+  /* Brand palette */
+  --sage-dark: #3B2418;
+  --sage: #875638;
+  --beige: #E9D8C3;
+  --bg: #F7F5F1;
+  --card: #FFFFFF;
+  --text: #30231C;
+  --text-secondary: #78665A;
+  --border: #E9D8C3;
+  --gold: #D9B98C;
 
-  /* Colors for text/lines sitting directly on the cream page background */
-  --text-on-page: #1A1A1C;
-  --text-muted-on-page: #5C5C63;
-  --border-on-page: #DDD5C6;
+  /* Semantic aliases (keep legacy names working) */
+  --surface: #FFFFFF;
+  --surface-raised: #E9D8C3;
+  --primary: #3B2418;
+  --primary-hover: #875638;
+  --primary-tint: rgba(59, 36, 24, 0.08);
+  --text-muted: #78665A;
+  --success: #875638;
+  --warning: #875638;
+  --danger: #704030;
+  --text-on-primary: #FFFFFF;
 
-  /* Menu item card (cream card on the cream page) */
-  --menu-card-bg: #F6F1E8;
-  --menu-card-border: #DDD5C6;
-  --menu-card-text: #1A1A1C;
-  --menu-card-price: #C2410C;
-  --menu-card-text-muted: #5C5C63;
-  --menu-card-hover-border: rgba(255, 107, 26, 0.5);
-  --menu-card-disabled-bg: #E6DFD3;
-  --menu-card-disabled-text: #8A817A;
+  /* Text/lines on the light page */
+  --text-on-page: #30231C;
+  --text-muted-on-page: #78665A;
+  --border-on-page: #E9D8C3;
 
-  /* Admin area (white sidebar/cards on the cream page) */
+  /* Menu / product card */
+  --menu-card-bg: #FFFFFF;
+  --menu-card-border: #E9D8C3;
+  --menu-card-text: #30231C;
+  --menu-card-price: #3B2418;
+  --menu-card-text-muted: #78665A;
+  --menu-card-hover-border: #875638;
+  --menu-card-disabled-bg: #E9D8C3;
+  --menu-card-disabled-text: #875638;
+
+  /* Admin */
   --admin-card-bg: #FFFFFF;
-  --admin-placeholder: #8A817A;
-  --admin-active-bg: rgba(255, 107, 26, 0.14);
-  --admin-active-text: #C2410C;
+  --admin-placeholder: #78665A;
+  --admin-active-bg: rgba(59, 36, 24, 0.10);
+  --admin-active-text: #3B2418;
+
+  /* Legacy Costa aliases repointed to Sage & Latte */
+  --costa-burgundy: #3B2418;
+  --espresso: #3B2418;
+  --caramel: #D9B98C;
+  --cream: #F7F5F1;
+  --white: #FFFFFF;
 }
 
 @theme inline {
@@ -54,6 +70,18 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-text-on-primary: var(--text-on-primary);
+
+  --color-sage-dark: var(--sage-dark);
+  --color-sage: var(--sage);
+  --color-beige: var(--beige);
+  --color-card: var(--card);
+  --color-gold: var(--gold);
+
+  --color-burgundy: var(--costa-burgundy);
+  --color-espresso: var(--espresso);
+  --color-caramel: var(--caramel);
+  --color-cream: var(--cream);
+
   --color-text-on-page: var(--text-on-page);
   --color-text-muted-on-page: var(--text-muted-on-page);
   --color-border-on-page: var(--border-on-page);
@@ -69,8 +97,9 @@
   --color-admin-placeholder: var(--admin-placeholder);
   --color-admin-active-bg: var(--admin-active-bg);
   --color-admin-active-text: var(--admin-active-text);
+
   --font-sans: var(--font-inter);
-  --font-serif: var(--font-fraunces);
+  --font-serif: var(--font-playfair);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -78,4 +107,21 @@ body {
   background: var(--bg);
   color: var(--text-on-page);
   font-family: var(--font-sans);
+  line-height: 1.6;
 }
+
+/* Skeleton shimmer */
+@keyframes costa-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.costa-skeleton {
+  background: linear-gradient(90deg, #E9D8C3 25%, #F7F5F1 37%, #E9D8C3 63%);
+  background-size: 400% 100%;
+  animation: costa-shimmer 1.4s ease infinite;
+}
+
+/* Custom scrollbar for the app */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #D9B98C; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }

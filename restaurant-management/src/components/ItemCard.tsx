@@ -4,21 +4,39 @@ import { useCart } from "@/context/CartContext"
 import { useToast } from "@/components/ToastProvider"
 import { Item } from "@/types"
 import { formatINR } from "@/lib/currency"
-import { Minus } from "lucide-react"
+import { Minus, Plus } from "lucide-react"
 
-interface ItemCardProps { item: Item }
+interface ItemCardProps {
+  item: Item
+  category?: string | null
+}
 
-export default function ItemCard({ item }: ItemCardProps) {
+type OptionalMenuDetails = Item & {
+  description?: string
+  bestSeller?: boolean
+  isBestSeller?: boolean
+}
+
+const DESCRIPTION_BY_CATEGORY: Record<string, string> = {
+  "Hot Ones": "A comforting drink for your café moment.",
+  "Cold Ones": "A refreshing pick-me-up, served chilled.",
+  Bitables: "A little something to enjoy with your coffee.",
+}
+
+export default function ItemCard({ item, category }: ItemCardProps) {
   const { add, decrement, items } = useCart()
   const toast = useToast()
-  const outOfStock = item.stock <= 0
-  const inCart = items.find((i) => i.item.id === item.id)
+  const details = item as OptionalMenuDetails
+  const outOfStock = item.stock <= 0 || ("available" in item && item.available === false)
+  const inCart = items.find((cartItem) => cartItem.item.id === item.id)
   const qty = inCart?.qty ?? 0
   const atStockLimit = qty >= item.stock
+  const description = details.description?.trim() || DESCRIPTION_BY_CATEGORY[category ?? ""] || "Made for a slower café moment."
+  const bestSeller = details.bestSeller === true || details.isBestSeller === true
 
   function handleAdd() {
-    if (atStockLimit) {
-      toast.warning(`Only ${item.stock} ${item.name} available`, `add-${item.id}`)
+    if (outOfStock || atStockLimit) {
+      toast.warning(`No more ${item.name} can be added right now.`, `add-${item.id}`)
       return
     }
     add(item)
@@ -36,78 +54,82 @@ export default function ItemCard({ item }: ItemCardProps) {
   }
 
   return (
-    <article className="group relative flex flex-col rounded-2xl bg-menu-card-bg border border-menu-card-border shadow-[0_8px_24px_rgba(26,26,28,0.10)] hover:shadow-[0_12px_28px_rgba(26,26,28,0.16)] hover:-translate-y-0.5 hover:border-menu-card-hover-border transition-all duration-200 overflow-hidden">
-      <div className="relative h-48 overflow-hidden">
+    <article className="group flex w-[82%] shrink-0 snap-start flex-col rounded-[26px] border border-[#E8DED1] bg-white p-3 shadow-[0_10px_28px_rgba(56,40,32,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(56,40,32,0.13)] sm:w-[46%] md:w-[36%] lg:w-[31%] xl:w-[25%]">
+      <div className="relative mb-3 aspect-[4/3] overflow-hidden rounded-[19px] bg-[#F6F1E8]">
         {item.image ? (
           <img
             src={item.image}
             alt={item.name}
-            className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300"
-            style={outOfStock ? { filter: "grayscale(100%) opacity(50%)" } : undefined}
+            draggable={false}
+            className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] ${outOfStock ? "grayscale opacity-50" : ""}`}
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-surface-raised">
-            <span className="text-4xl font-serif font-bold text-primary">
-              {item.name.charAt(0).toUpperCase()}
-            </span>
+          <div className="flex h-full items-center justify-center text-5xl font-serif font-bold text-[#875638]">
+            {item.name.charAt(0).toUpperCase()}
           </div>
+        )}
+        {bestSeller && !outOfStock && (
+          <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-sm">
+            Best Seller
+          </span>
         )}
         {outOfStock && (
-          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-            <span className="text-text font-semibold font-serif uppercase tracking-wide">
-              Sold out
-            </span>
-          </div>
+          <span className="absolute left-3 top-3 rounded-full bg-[#382820]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+            Out of Stock
+          </span>
         )}
-        <span className="absolute top-3 left-3 px-2 py-1 rounded-full bg-surface/90 backdrop-blur text-[10px] font-bold font-sans text-text uppercase tracking-tighter">
-          {item.stock} in stock
-        </span>
       </div>
-      <div className="p-4 flex flex-col gap-2">
-        <div className="flex justify-between items-start">
-          <h3 className="font-serif font-bold text-lg text-menu-card-text leading-tight">
-            {item.name}
-          </h3>
-          <span className="font-serif font-bold text-menu-card-price">{formatINR(item.price)}</span>
+
+      <div className="flex flex-1 flex-col px-1 pb-1 pt-1">
+        {category && <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">{category}</p>}
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="min-w-0 font-serif text-lg font-bold leading-tight text-[#30251F] sm:text-xl">{item.name}</h3>
+          <span className="shrink-0 pt-0.5 text-base font-bold text-[#382820]">{formatINR(item.price)}</span>
         </div>
+        <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-[#817469]">{description}</p>
+
         {outOfStock ? (
           <button
+            type="button"
             disabled
-            aria-label={`Sold out - ${item.name}`}
-            className="w-full py-2.5 rounded-xl font-sans font-semibold text-sm transition-all bg-menu-card-disabled-bg text-menu-card-disabled-text cursor-not-allowed"
+            aria-label={`Out of stock - ${item.name}`}
+            className="mt-4 h-10 w-full cursor-not-allowed rounded-full bg-[#E8DED1] text-sm font-semibold text-[#817469]"
           >
-            Sold out
+            Out of Stock
           </button>
         ) : qty > 0 ? (
-          <div className="flex items-center gap-2 min-w-0 transition-all duration-150">
+          <div className="mt-4 flex h-10 items-center gap-2">
             <button
+              type="button"
               onClick={handleRemove}
               aria-label={`Remove one ${item.name}`}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-menu-card-border bg-transparent text-menu-card-text transition-all hover:bg-white hover:border-menu-card-hover-border"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E8DED1] text-[#382820] transition hover:border-primary-hover hover:text-primary-hover"
             >
-              <Minus size={16} strokeWidth={2} />
+              <Minus size={15} />
             </button>
-            <span className="min-w-[24px] text-center text-menu-card-text font-semibold text-sm">
-              {qty}
-            </span>
+            <span className="min-w-6 text-center text-sm font-semibold text-[#30251F]">{qty}</span>
             <button
+              type="button"
               onClick={handleAdd}
               aria-label={`Add one ${item.name}`}
-              className="flex-1 h-10 rounded-xl bg-primary text-text-on-primary font-sans font-semibold text-sm transition-all hover:bg-primary-hover disabled:bg-menu-card-disabled-bg disabled:text-menu-card-disabled-text"
+              className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
             >
-              Add
+              <Plus size={15} /> Add
             </button>
           </div>
         ) : (
           <button
+            type="button"
             onClick={handleAdd}
-            aria-label={`Add one ${item.name}`}
-            className="w-full py-2.5 rounded-xl bg-primary text-text-on-primary font-sans font-semibold text-sm transition-all hover:bg-primary-hover"
+            aria-label={`Add ${item.name} to cart`}
+            className="mt-4 inline-flex h-10 w-fit items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-primary-hover"
           >
-            Add
+            <Plus size={15} /> Add
           </button>
         )}
       </div>
     </article>
   )
 }
+
+

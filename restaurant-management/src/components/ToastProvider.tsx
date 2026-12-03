@@ -36,10 +36,10 @@ const CONFIG: Record<
   ToastType,
   { icon: typeof CheckCircle; color: string }
 > = {
-  success: { icon: CheckCircle, color: "#34D399" },
-  minus: { icon: Minus, color: "#A1A1AA" },
-  removed: { icon: Trash2, color: "#F87171" },
-  warning: { icon: AlertTriangle, color: "#FBBF24" },
+  success: { icon: CheckCircle, color: "#875638" },
+  minus: { icon: Minus, color: "#78665A" },
+  removed: { icon: Trash2, color: "#704030" },
+  warning: { icon: AlertTriangle, color: "#D9B98C" },
 }
 
 function Toast({
@@ -108,12 +108,12 @@ function Toast({
       aria-live="polite"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`pointer-events-auto flex items-stretch w-[320px] max-w-[calc(100vw-32px)] rounded-[14px] border border-border bg-surface overflow-hidden transition-all duration-200 ${
+      className={`pointer-events-auto flex items-stretch w-[320px] max-w-[calc(100vw-32px)] rounded-[14px] border border-[#E9D8C3] bg-[#F7F5F1] overflow-hidden transition-all duration-200 ${
         leaving || !mounted
           ? "translate-x-4 opacity-0"
           : "translate-x-0 opacity-100"
       }`}
-      style={{ boxShadow: "0 8px 24px rgba(0,0,0,0.35)" }}
+      style={{ boxShadow: "0 8px 24px rgba(59,36,24,0.14)" }}
     >
       <span className="w-[3px] shrink-0" style={{ background: color }} />
       <div className="flex items-center gap-3 flex-1 px-3 py-3">
@@ -181,3 +181,4 @@ export const useToast = () => {
   if (!ctx) throw new Error("useToast must be used within ToastProvider")
   return ctx
 }
+

@@ -4,6 +4,8 @@ export interface Item {
   price: number
   stock: number
   image: string
+  category?: string
+  type?: string
 }
 
 export interface Order {

@@ -9,23 +9,30 @@ export default function AdminLogin() {
   const [error, setError] = useState("")
   const router = useRouter()
 
-  const ADMIN_PASSWORD = "Admin@123"
-
-  function handleLogin() {
-    if (password === ADMIN_PASSWORD) {
-      localStorage.setItem("admin_auth", "true")
-      router.push("/admin/dashboard")
-    } else {
-      setError("Invalid password")
+  async function handleLogin() {
+    setError("")
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      })
+      if (!response.ok) {
+        setError("Invalid password")
+        return
+      }
+      router.replace("/admin/dashboard")
+    } catch {
+      setError("Unable to sign in. Please try again.")
     }
   }
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-80px)] bg-bg">
-      <div className="w-full max-w-md bg-admin-card-bg p-8 rounded-2xl border border-border-on-page shadow-[0_8px_24px_rgba(26,26,28,0.08)]">
+      <div className="w-full max-w-md bg-admin-card-bg p-8 rounded-2xl border border-border-on-page shadow-[0_8px_24px_rgba(48,35,28,0.08)]">
         <div className="flex items-center gap-2 mb-6">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-text-on-primary font-serif font-bold text-lg">
-            CS
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary p-1">
+            <img src="/images/soof-emblem-beige.png" alt="" className="h-full w-full object-contain" />
           </div>
           <h2 className="font-serif font-bold text-xl text-text-on-page">Admin Login</h2>
         </div>
@@ -61,10 +68,9 @@ export default function AdminLogin() {
           </button>
         </div>
 
-        <p className="mt-8 text-xs font-sans text-text-muted-on-page text-center">
-          Password: Admin@123
-        </p>
       </div>
     </div>
   )
 }
+
+

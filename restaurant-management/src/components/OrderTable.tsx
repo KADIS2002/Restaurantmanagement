@@ -7,13 +7,15 @@ interface OrderTableProps {
   onUpdate?: (orderId: number | string, field: "orderStatus" | "paymentStatus", value: boolean) => void
   canEdit?: boolean
   variant?: "light" | "dark"
+  onRowClick?: (order: Order) => void
+  scrollable?: boolean
 }
 
-export default function OrderTable({ orders, onUpdate, canEdit = false, variant = "dark" }: OrderTableProps) {
+export default function OrderTable({ orders, onUpdate, canEdit = false, variant = "dark", onRowClick, scrollable = false }: OrderTableProps) {
   const light = variant === "light"
 
   const wrap = light
-    ? "rounded-2xl border border-border-on-page bg-admin-card-bg overflow-hidden shadow-[0_8px_24px_rgba(26,26,28,0.08)]"
+    ? "rounded-2xl border border-border-on-page bg-admin-card-bg overflow-hidden shadow-[0_8px_24px_rgba(48,35,28,0.08)]"
     : "rounded-2xl border border-border bg-surface overflow-hidden shadow-lg"
   const headRow = light ? "bg-bg" : "bg-surface-raised"
   const headText = light ? "text-text-muted-on-page" : "text-text-muted"
@@ -26,7 +28,8 @@ export default function OrderTable({ orders, onUpdate, canEdit = false, variant 
 
   return (
     <div className={wrap}>
-      <table className="w-full text-left border-collapse divide-y divide-border">
+      <div className={scrollable ? "max-w-full overflow-x-auto" : undefined}>
+      <table className={`w-full text-left border-collapse divide-y divide-border ${scrollable ? "min-w-[620px]" : ""}`}>
         <thead>
           <tr className={headRow}>
             <th className={`px-4 py-3 text-left text-xs font-sans font-semibold uppercase tracking-wider ${headText}`}>
@@ -53,7 +56,11 @@ export default function OrderTable({ orders, onUpdate, canEdit = false, variant 
         </thead>
         <tbody className={`divide-y ${bodyDivide}`}>
           {orders.map((order) => (
-            <tr key={order.id} className={`${rowHover} transition-colors`}>
+            <tr
+              key={order.id}
+              onClick={onRowClick ? () => onRowClick(order) : undefined}
+              className={`${rowHover} transition-colors ${onRowClick ? "cursor-pointer" : ""}`}
+            >
               <td className={`px-4 py-3 text-sm font-medium ${cellText}`}>#{order.id}</td>
               <td className={`px-4 py-3 text-sm ${cellText}`}>{order.itemName}</td>
               <td className={`px-4 py-3 text-sm text-center ${cellText}`}>{order.qty}</td>
@@ -85,6 +92,7 @@ export default function OrderTable({ orders, onUpdate, canEdit = false, variant 
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   )
 }
