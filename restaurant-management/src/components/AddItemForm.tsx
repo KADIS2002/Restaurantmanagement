@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { writeItemCategory } from "@/lib/category"
 
 const CATEGORIES = ["Hot Ones", "Cold Ones", "Bitables"] as const
 
@@ -30,6 +31,11 @@ export default function AddItemForm({ onAdd }: { onAdd: () => void }) {
       const data = await res.json()
       if (data.ok) {
         setMsg("Item added!")
+        // Persist the selected category so it survives re-fetches and is
+        // applied immediately to the new item (via resolveCategory priority (a)).
+        if (category) {
+          writeItemCategory(data?.id ?? name, name, category)
+        }
         setName("")
         setPrice("")
         setStock("")

@@ -18,9 +18,9 @@ type OptionalMenuDetails = Item & {
 }
 
 const DESCRIPTION_BY_CATEGORY: Record<string, string> = {
-  "Hot Ones": "A comforting drink for your café moment.",
+  "Hot Ones": "Warm and comforting, made fresh.",
   "Cold Ones": "A refreshing pick-me-up, served chilled.",
-  Bitables: "A little something to enjoy with your coffee.",
+  Bitables: "A little something sweet to go with your drink.",
 }
 
 export default function ItemCard({ item, category }: ItemCardProps) {
@@ -31,7 +31,7 @@ export default function ItemCard({ item, category }: ItemCardProps) {
   const inCart = items.find((cartItem) => cartItem.item.id === item.id)
   const qty = inCart?.qty ?? 0
   const atStockLimit = qty >= item.stock
-  const description = details.description?.trim() || DESCRIPTION_BY_CATEGORY[category ?? ""] || "Made for a slower café moment."
+  const description = details.description?.trim() || DESCRIPTION_BY_CATEGORY[category ?? ""]
   const bestSeller = details.bestSeller === true || details.isBestSeller === true
 
   function handleAdd() {

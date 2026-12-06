@@ -10,6 +10,7 @@ import { useCachedList, CACHE_KEYS } from "@/lib/useCachedList"
 import { useCart } from "@/context/CartContext"
 import { useMenuSearch } from "@/context/MenuSearchContext"
 import { formatINR } from "@/lib/currency"
+import { resolveCategory, categoryMatches } from "@/lib/category"
 import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react"
 
 const CATEGORIES = ["All", "Hot Ones", "Cold Ones", "Bitables"] as const
@@ -28,26 +29,9 @@ type MenuItemDetails = Item & {
 }
 
 function getCategory(item: Item): Exclude<Category, "All"> | null {
-  const details = item as MenuItemDetails
-  const explicitCategory = [details.category, details.type, details.productType, details.Category, details.Type]
-    .find((value) => typeof value === "string" && CATEGORIES.slice(1).includes(value as Exclude<Category, "All">))
-  if (explicitCategory) return explicitCategory as Exclude<Category, "All">
-
-  const search = [details.category, details.type, details.productType, details.Category, details.Type, details.name, ...(details.tags ?? [])]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase()
-
-  if (/\b(iced?|cold|frappes?|frappuccinos?|coolers?|smoothies?|milkshakes?|shakes?|lemonades?|juices?)\b/.test(search)) {
-    return "Cold Ones"
-  }
-  if (/\b(hot|coffee|espresso|americano|cappuccino|latte|mocha|chai|tea|macchiato|flat white|filter coffee)\b/.test(search)) {
-    return "Hot Ones"
-  }
-  if (/\b(bitables?|cakes?|cheesecakes?|cheescakes?|desserts?|deserts?|pastries|bakery|brownies|cookies|croissants?|muffins?|snacks?|sandwiches|toast|bagels?|bites?|waffles?|pancakes?|donuts?|doughnuts?)\b/.test(search)) {
-    return "Bitables"
-  }
-  return null
+  // Category priority: localStorage override -> CATEGORY_BY_ID map -> keyword
+  // detection on the name -> fallback to Hot Ones. Never defaults to Cold Ones.
+  return resolveCategory(item)
 }
 
 function CardSkeleton() {
@@ -76,7 +60,7 @@ export default function MenuPage() {
   const dragStart = useRef<{ pointerId: number; x: number; scrollLeft: number } | null>(null)
   const visibleItems = useMemo(
     () => items.filter((item) => {
-      const matchesCategory = activeCategory === "All" || getCategory(item) === activeCategory
+      const matchesCategory = categoryMatches(getCategory(item), activeCategory)
       const matchesSearch = item.name.toLowerCase().includes(search.trim().toLowerCase())
       return matchesCategory && matchesSearch
     }),
@@ -280,7 +264,3 @@ export default function MenuPage() {
     </div>
   )
 }
-
-
-
-
