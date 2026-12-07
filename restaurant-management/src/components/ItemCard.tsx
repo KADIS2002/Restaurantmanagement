@@ -54,7 +54,7 @@ export default function ItemCard({ item, category }: ItemCardProps) {
   }
 
   return (
-    <article className="group flex w-[82%] shrink-0 snap-start flex-col rounded-[26px] border border-[#E8DED1] bg-white p-3 shadow-[0_10px_28px_rgba(56,40,32,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(56,40,32,0.13)] sm:w-[46%] md:w-[36%] lg:w-[31%] xl:w-[25%]">
+    <article className="group flex w-full flex-col rounded-[26px] border border-[#E8DED1] bg-white p-3 shadow-[0_10px_28px_rgba(56,40,32,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(56,40,32,0.13)]">
       <div className="relative mb-3 aspect-[4/3] overflow-hidden rounded-[19px] bg-[#F6F1E8]">
         {item.image ? (
           <img

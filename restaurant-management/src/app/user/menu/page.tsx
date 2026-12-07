@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
+import { useMemo, useState } from "react"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import ItemCard from "@/components/ItemCard"
@@ -11,7 +11,7 @@ import { useCart } from "@/context/CartContext"
 import { useMenuSearch } from "@/context/MenuSearchContext"
 import { formatINR } from "@/lib/currency"
 import { resolveCategory, categoryMatches } from "@/lib/category"
-import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react"
+import { ShoppingBag } from "lucide-react"
 
 const CATEGORIES = ["All", "Hot Ones", "Cold Ones", "Bitables"] as const
 type Category = (typeof CATEGORIES)[number]
@@ -56,8 +56,6 @@ export default function MenuPage() {
   const { search } = useMenuSearch()
   const itemCount = cartItems.reduce((sum, i) => sum + i.qty, 0)
   const [activeCategory, setActiveCategory] = useState<Category>("All")
-  const carouselRef = useRef<HTMLDivElement>(null)
-  const dragStart = useRef<{ pointerId: number; x: number; scrollLeft: number } | null>(null)
   const visibleItems = useMemo(
     () => items.filter((item) => {
       const matchesCategory = categoryMatches(getCategory(item), activeCategory)
@@ -66,27 +64,6 @@ export default function MenuPage() {
     }),
     [activeCategory, items, search]
   )
-
-  function scrollCarousel(direction: -1 | 1) {
-    const carousel = carouselRef.current
-    if (!carousel) return
-    carousel.scrollBy({ left: direction * carousel.clientWidth * 0.82, behavior: "smooth" })
-  }
-
-  function startDrag(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "mouse" || (event.target as HTMLElement).closest("button")) return
-    dragStart.current = {
-      pointerId: event.pointerId,
-      x: event.clientX,
-      scrollLeft: event.currentTarget.scrollLeft,
-    }
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-
-  function moveDrag(event: React.PointerEvent<HTMLDivElement>) {
-    if (!dragStart.current || dragStart.current.pointerId !== event.pointerId) return
-    event.currentTarget.scrollLeft = dragStart.current.scrollLeft - (event.clientX - dragStart.current.x)
-  }
 
   return (
     <div className="space-y-0">
@@ -113,26 +90,7 @@ export default function MenuPage() {
                   Find your new favourite, from comforting coffee to a little something sweet.
                 </p>
               </div>
-              {!loading && !error && (
-                <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <button
-                    type="button"
-                    onClick={() => scrollCarousel(-1)}
-                    aria-label="Scroll menu left"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E8DED1] bg-white text-[#382820] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary-hover hover:text-primary-hover"
-                  >
-                    <ChevronLeft size={20} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollCarousel(1)}
-                    aria-label="Scroll menu right"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E8DED1] bg-white text-[#382820] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary-hover hover:text-primary-hover"
-                  >
-                    <ChevronRight size={20} />
-                  </button>
-                </div>
-              )}
+
             </div>
 
             <div role="tablist" aria-label="Menu categories" className="mb-8 flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -189,22 +147,11 @@ export default function MenuPage() {
                   id="menu-products"
                   role="tabpanel"
                   aria-label={`${activeCategory} menu items`}
-                  ref={carouselRef}
-                  onPointerDown={startDrag}
-                  onPointerMove={moveDrag}
-                  onPointerUp={() => { dragStart.current = null }}
-                  onPointerCancel={() => { dragStart.current = null }}
-                  onLostPointerCapture={() => { dragStart.current = null }}
-                  className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-5 pr-6 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing select-none sm:gap-5"
+                  className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5"
                 >
                   {visibleItems.map((item) => (
                     <ItemCard key={item.id} item={item} category={getCategory(item)} />
                   ))}
-                </div>
-                <div className="mt-1 flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#817469] sm:hidden">
-                  <span className="h-px w-8 bg-[#D9C7B3]" />
-                  Swipe to explore
-                  <span className="h-px w-8 bg-[#D9C7B3]" />
                 </div>
               </motion.div>
             )}
