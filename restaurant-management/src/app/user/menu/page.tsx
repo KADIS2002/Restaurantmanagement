@@ -147,7 +147,7 @@ export default function MenuPage() {
                   id="menu-products"
                   role="tabpanel"
                   aria-label={`${activeCategory} menu items`}
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-5"
                 >
                   {visibleItems.map((item) => (
                     <ItemCard key={item.id} item={item} category={getCategory(item)} />

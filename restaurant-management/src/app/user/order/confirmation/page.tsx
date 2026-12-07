@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { CheckCircle, Copy, Clock, X, ShoppingBag } from "lucide-react"
+import { CheckCircle, Clock, X, ShoppingBag } from "lucide-react"
 import { formatINR } from "@/lib/currency"
 
 export default function OrderConfirmationPage() {
@@ -11,7 +11,6 @@ export default function OrderConfirmationPage() {
   const [orders, setOrders] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
-  const [copied, setCopied] = useState(false)
 
   const pendingOrderIdsStr = sessionStorage.getItem("pendingOrderIds")
   const orderIds = pendingOrderIdsStr ? pendingOrderIdsStr.split(",").map(String) : []
@@ -50,13 +49,6 @@ export default function OrderConfirmationPage() {
     }
   }, [orderIds, router])
 
-  useEffect(() => {
-    if (copied) {
-      const timer = setTimeout(() => setCopied(false), 1500)
-      return () => clearTimeout(timer)
-    }
-  }, [copied])
-
   if (orderIds.length === 0) return null
   if (loading) return <p className="text-text-muted-on-page py-20 text-center">Placing order…</p>
   if (error) return <p className="text-danger py-20 text-center">{error}</p>
@@ -69,10 +61,6 @@ export default function OrderConfirmationPage() {
   const anyPending = orders.some((o) => !o.orderStatus)
   const allApproved = orders.every((o) => o.orderStatus)
   const allPaid = orders.every((o) => o.paymentStatus)
-
-  const itemsLine = orders
-    .map((o) => `${o.itemName} × ${o.qty}`)
-    .join(", ")
 
   return (
     <div className="max-w-[720px] mx-auto px-4 py-12">
@@ -92,36 +80,33 @@ export default function OrderConfirmationPage() {
                 </p>
               </div>
             </div>
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(orderIds.join(","))
-                setCopied(true)
-              }}
-              className="flex items-center gap-1.5 px-3 py-1.5 border border-primary text-primary text-sm font-medium transition-all hover:bg-beige focus:outline-none focus:ring-2 focus-ring-primary"
-            >
-              {copied ? (
-                <span>Copied</span>
-              ) : (
-                <>
-                  <Copy size={16} strokeWidth={2} />
-                  <span>Copy IDs</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
 
         {/* Divider */}
         <div className="h-px w-full bg-border mx-6" />
 
-        {/* Order row */}
+        {/* Order rows */}
         <div className="px-6 py-4">
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-text-muted">Order</span>
-            <span className="text-text font-medium">{allIds}</span>
-            <span className="text-text">{itemsLine}</span>
+          {orders.map((o) => (
+            <div key={o.id} className="flex items-start justify-between gap-4 text-sm py-1.5">
+              <span className="font-medium text-text">#{o.id}</span>
+              <span className="flex-1 min-w-0 text-text">{o.itemName} × {o.qty}</span>
+              <span className="text-right font-medium text-text whitespace-nowrap">
+                {formatINR(Number(o.total || 0))}
+              </span>
+            </div>
+          ))}
+
+          {/* Divider */}
+          <div className="h-px w-full bg-border my-3" />
+
+          {/* Total row */}
+          <div className="flex items-start justify-between gap-4 text-sm py-1.5">
+            <span className="font-medium text-text-muted">Total</span>
+            <span className="flex-1 min-w-0" />
             <div className="text-right">
-              <div className="text-text font-medium">{formatINR(total)}</div>
+              <div className="font-semibold text-lg text-text">{formatINR(total)}</div>
               <div className="text-[11px] text-text-muted">
                 {anyPending ? "checking…" : allApproved && allPaid ? "Approved & Paid" : "Status loading"}
               </div>

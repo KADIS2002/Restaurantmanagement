@@ -68,12 +68,6 @@ export default function Navbar() {
             )
           })}
           <Link
-            href="/admin/dashboard"
-            className="rounded-full border border-[#E9D8C3] px-4 py-2 text-sm font-medium text-[#875638] transition duration-300 hover:border-[#875638] hover:bg-[#E9D8C3]/50"
-          >
-            Admin
-          </Link>
-          <Link
             href="/user/cart"
             className="group inline-flex h-11 items-center gap-2 rounded-full bg-[#3B2418] px-5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#875638] hover:shadow-md"
           >
@@ -157,10 +151,7 @@ export default function Navbar() {
               className="absolute inset-x-0 top-full z-50 overflow-hidden border-b border-[#E9D8C3] bg-[#F7F5F1] shadow-xl md:hidden"
             >
               <div className="mx-auto flex max-w-7xl flex-col px-5 py-3">
-                {[
-                  ...navLinks,
-                  { href: "/admin/dashboard", label: "Admin" },
-                ].map((link) => (
+                {navLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}

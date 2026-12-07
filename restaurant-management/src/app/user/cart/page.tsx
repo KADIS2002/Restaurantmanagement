@@ -45,7 +45,7 @@ export default function CartPage() {
         <h2 className="font-serif font-bold text-3xl text-espresso mb-2">Your cart is empty</h2>
         <p className="text-text-muted-on-page mb-8">Add some coffee to get started.</p>
         <Link
-          href="/user/menu"
+          href="/user/menu#menu"
           className="inline-flex items-center gap-2 h-12 px-6 bg-primary text-text-on-primary font-semibold text-sm hover:bg-primary-hover transition-all"
         >
           Browse Menu
@@ -84,7 +84,7 @@ export default function CartPage() {
       <div className="flex justify-between items-end mb-8">
         <h2 className="font-serif font-bold text-3xl text-espresso">Your Cart</h2>
         <Link
-          href="/user/menu"
+          href="/user/menu#menu"
           className="text-sm font-medium text-text-muted-on-page hover:text-primary transition-all"
         >
           Continue Shopping →
