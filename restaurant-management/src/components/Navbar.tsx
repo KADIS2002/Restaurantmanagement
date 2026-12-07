@@ -8,6 +8,7 @@ import { Menu as MenuIcon, Search, ShoppingBag, X } from "lucide-react"
 import { useCart } from "@/context/CartContext"
 import { useMenuSearch } from "@/context/MenuSearchContext"
 import { formatINR } from "@/lib/currency"
+import { useScrollToMenu } from "@/hooks/use-scroll-to-menu"
 
 export default function Navbar() {
   const pathname = usePathname()
@@ -18,16 +19,17 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const canSearch = !pathname.startsWith("/admin")
+  const { goToMenu } = useScrollToMenu()
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setOpen(false)
     setSearchOpen(false)
-    router.push("/user/menu#menu")
+    goToMenu()
   }
 
   const navLinks = [
-    { href: "/user/menu#menu", label: "Menu" },
+    { href: "/", label: "Menu" },
   ]
 
   return (
@@ -61,6 +63,10 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={(event) => {
+                  event.preventDefault()
+                  goToMenu()
+                }}
                 className={`relative py-2 text-sm font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#875638] after:transition-transform after:duration-300 hover:text-[#875638] hover:after:scale-x-100 ${active ? "text-[#3B2418] after:scale-x-100" : "text-[#78665A]"}`}
               >
                 {link.label}
@@ -155,7 +161,10 @@ export default function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    onClick={() => setOpen(false)}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      goToMenu()
+                    }}
                     className={`border-b border-[#E9D8C3]/70 py-4 text-base font-medium transition-colors hover:text-[#875638] ${pathname === link.href.split("#")[0] ? "text-[#3B2418]" : "text-[#78665A]"}`}
                   >
                     {link.label}

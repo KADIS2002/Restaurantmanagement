@@ -7,11 +7,13 @@ import { formatINR } from "@/lib/currency"
 import { useRouter } from "next/navigation"
 import { Item } from "@/types"
 import { Minus, Plus } from "lucide-react"
+import { useScrollToMenu } from "@/hooks/use-scroll-to-menu"
 
 export default function CartPage() {
   const { items, remove, increment, decrement, total, clear } = useCart()
   const toast = useToast()
   const router = useRouter()
+  const { goToMenu } = useScrollToMenu()
 
   function handleIncrement(item: Item, qty: number) {
     if (qty >= item.stock || ("available" in item && item.available === false)) {
@@ -45,7 +47,11 @@ export default function CartPage() {
         <h2 className="font-serif font-bold text-3xl text-espresso mb-2">Your cart is empty</h2>
         <p className="text-text-muted-on-page mb-8">Add some coffee to get started.</p>
         <Link
-          href="/user/menu#menu"
+          href="/"
+          onClick={(event) => {
+            event.preventDefault()
+            goToMenu()
+          }}
           className="inline-flex items-center gap-2 h-12 px-6 bg-primary text-text-on-primary font-semibold text-sm hover:bg-primary-hover transition-all"
         >
           Browse Menu
@@ -84,7 +90,11 @@ export default function CartPage() {
       <div className="flex justify-between items-end mb-8">
         <h2 className="font-serif font-bold text-3xl text-espresso">Your Cart</h2>
         <Link
-          href="/user/menu#menu"
+          href="/"
+          onClick={(event) => {
+            event.preventDefault()
+            goToMenu()
+          }}
           className="text-sm font-medium text-text-muted-on-page hover:text-primary transition-all"
         >
           Continue Shopping →

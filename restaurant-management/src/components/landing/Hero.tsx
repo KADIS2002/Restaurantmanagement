@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { motion, type Variants } from "framer-motion"
 import { ArrowDownRight, ArrowRight } from "lucide-react"
+import { useScrollToMenu, scrollToMenu } from "@/hooks/use-scroll-to-menu"
 
 const content: Variants = {
   hidden: {},
@@ -15,6 +16,7 @@ const line: Variants = {
 }
 
 export default function Hero() {
+  const { goToMenu } = useScrollToMenu()
   return (
     <section className="w-full px-4 pb-8 pt-4 md:px-7 md:pb-12 md:pt-6">
       <div className="relative isolate min-h-[590px] overflow-hidden rounded-[32px] bg-[#30231C] shadow-[0_28px_80px_rgba(48,35,28,0.20)] sm:min-h-[640px] md:rounded-[40px] lg:min-h-[min(720px,calc(100vh-8rem))]">
@@ -54,6 +56,10 @@ export default function Hero() {
             <motion.div variants={line} className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href="#menu"
+                onClick={(event) => {
+                  event.preventDefault()
+                  goToMenu()
+                }}
                 className="group inline-flex h-14 items-center justify-center gap-3 rounded-full bg-[#F7F5F1] px-7 text-sm font-semibold text-[#3B2418] shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-[#E9D8C3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E9D8C3]"
               >
                 Explore Our Menu

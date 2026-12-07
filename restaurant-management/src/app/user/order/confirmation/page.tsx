@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { CheckCircle, Clock, X, ShoppingBag } from "lucide-react"
 import { formatINR } from "@/lib/currency"
+import { useScrollToMenu } from "@/hooks/use-scroll-to-menu"
 
 export default function OrderConfirmationPage() {
   const router = useRouter()
+  const { goToMenu } = useScrollToMenu()
   const [orders, setOrders] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -156,7 +158,11 @@ export default function OrderConfirmationPage() {
               Track orders →
             </Link>
             <Link
-              href="/user/menu"
+              href="/"
+              onClick={(event) => {
+                event.preventDefault()
+                goToMenu()
+              }}
               className="px-4 py-2 bg-primary text-text-on-primary text-sm font-medium transition-all hover:bg-primary-hover focus:outline-none focus:ring-2 focus-ring-primary"
             >
               <ShoppingBag size={16} strokeWidth={2} className="mr-1.5" />
